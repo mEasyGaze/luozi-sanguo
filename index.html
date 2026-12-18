@@ -40,8 +40,13 @@ h2,h3,h4{margin:0}
 #top{display:flex;flex-direction:column;gap:6px}
 .toprow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px}
 .tools{display:flex;gap:4px;margin-left:auto}
+.spd.on{background:var(--gold,#8a6410);color:#fff;border-color:transparent}
+.spdrow{align-items:center}
+.sndcfg{min-width:40px;padding:4px 8px;line-height:1}
 .sndbtn{min-width:40px;padding:4px 8px;line-height:1}
 .ti .tsnd{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:10px;z-index:5;min-height:40px}
+.ti #tVol{right:58px}
+.volp label{display:flex;gap:10px;align-items:center;margin:14px 0}.volp input{flex:1;min-width:0}.volp b{min-width:28px;text-align:right}
 button.ghost{background:none;border-color:transparent;color:var(--mute);font-size:12px;min-height:28px;padding:2px 9px}
 button.ghost:hover{color:var(--ink);border-color:var(--line)}
 .grp{display:flex;flex-wrap:wrap;gap:6px}
@@ -2137,7 +2142,10 @@ function autoPlaceOne(units, u) {
 }
 /* ===== 核心：遊戲狀態、單位與軍團、補給倉庫、內政、經濟與回合流程 ===== */
 let G = null;
-const UI = { tab: "rec", speed: 1, busy: false, sel: null, reach: null, atk: null, help: false, cs: 44 };
+/** 戰鬥速度偏好（新鍵 fhsg-bspd：3 慢／1 正常／2 快）；「跳過」只管當場，不寫入偏好 */
+const SPD = { get() { try { const v = +localStorage.getItem("fhsg-bspd"); return v === 3 || v === 2 || v === 1 ? v : 1; } catch (e) { return 1; } }, set(v) { try { localStorage.setItem("fhsg-bspd", v); } catch (e) {} } };
+const spdBtns = (cur, att) => [[3, "慢"], [1, "正常"], [2, "快"]].map(([v, n]) => '<button ' + att + '="' + v + '" class="spd' + (cur === v ? " on" : "") + '">' + n + "</button>").join("");
+const UI = { tab: "rec", speed: SPD.get(), busy: false, sel: null, reach: null, atk: null, help: false, cs: 44 };
 const $ = (s, r) => (r || document).querySelector(s);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const D4 = [
@@ -3719,6 +3727,8 @@ const PASS_GUARD = 13, // 關隘守軍（略強於同級城池的守備）
   PASS_SUP_D = 16, // 供糧城池的最大距離；附近沒有己方城池就會投降
   passWallMax = () => 450;
 const passWallNow = (p) => (p.wh === undefined ? passWallMax(p) : Math.min(p.wh, passWallMax(p)));
+/** 斷糧後預估幾回合會投降（士氣每回合 −10，< 30 時投降；有軍團駐守則不會） */
+const passEta = (p) => Math.max(1, Math.floor(((p.mo === undefined ? 100 : p.mo) - 30) / 10) + 1);
 /** 每回合：城牆恢復、確認供糧城池；供糧城池全失（附近無己方城池）則向最近的城池之主投降 */
 function passTick() {
   passList().forEach((p) => {
@@ -3741,7 +3751,20 @@ function passTick() {
     let [src, sd] = near(p.o);
     // 關隘斷糧（供糧城池全失）：士氣每回合 −10；供糧正常則 +5。斷糧且士氣低於 30 才會投降
     const held = G.armies.some((z) => z.f === p.o && z.x === p.x && z.y === p.y);
-    const starve = !src || sd > PASS_SUP_D;
+    let starve = !src || sd > PASS_SUP_D;
+    p.sb = 0;
+    if (starve && p.o !== "N") {
+      // 烽火台糧道（電腦為糧道營）：關隘 BEACON_SUP 步內有已接通的烽火台，視同供糧正常，供糧城池為該烽火台的供糧城
+      const net = p.o === G.pf ? beaconNet() : postNet(p.o);
+      for (const [b, root] of net)
+        if (root && sdist(b.x, b.y, p.x, p.y) <= BEACON_SUP) {
+          src = root;
+          starve = false;
+          p.sb = 1;
+          break;
+        }
+    }
+    if (p.o === G.pf && starve && !p.starve) G.report.push("⚠ " + p.nm + "斷糧！士氣每回合 −10，士氣低於 30 且無軍團駐守就會向他人投降（預計約 " + passEta(p) + " 回合後）。請接通烽火台糧道或派軍團駐守。");
     if (p.mo === undefined) p.mo = 100;
     p.mo = starve ? Math.max(0, p.mo - 10) : Math.min(100, p.mo + 5);
     p.starve = starve ? 1 : 0;
@@ -3770,12 +3793,12 @@ function passTick() {
     p.src = src && !p.starve ? src.id : null;
   });
 }
-/** 敵方關隘的監視區：敵軍不能翻越關隘兩格內的山地（必須攻關，或繞遠路） */
+/** 敵方關隘的監視區：敵軍不能翻越關隘周圍 5×5（切比雪夫距離 ≤ 2，含斜角）的山地（必須攻關，或繞遠路） */
 function passZoc(f) {
   const z = new Set();
   passList().forEach((p) => {
     if (!passHostile(f, p)) return;
-    for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 2; dy++) if (Math.abs(dx) + Math.abs(dy) <= 2 && inb(p.x + dx, p.y + dy) && terr(p.x + dx, p.y + dy) === "m") z.add(p.x + dx + "," + (p.y + dy));
+    for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 2; dy++) if (inb(p.x + dx, p.y + dy) && terr(p.x + dx, p.y + dy) === "m") z.add(p.x + dx + "," + (p.y + dy));
   });
   return z;
 }
@@ -3791,8 +3814,8 @@ function passPanelHTML(p) {
     P = G.fac[G.pf];
   if (!PASS_TABS.some((t) => t[0] === UI.tab)) UI.tab = "leg";
   let h =
-    "<h3>" + p.nm + '</h3><div class="kv"><span>供糧城池</span><b>' + (src ? src.nm : "—") + "</b><span>城牆</span><b>" + Math.round(passWallNow(p)) + " / " + passWallMax(p) +
-    "</b><span>士氣</span><b>" + Math.round(p.mo === undefined ? 100 : p.mo) + (p.starve ? "（斷糧！）" : "") + "</b><span>守軍</span><b>" + passGuard(p).units.length + " 隊</b><span>守將</span><b>" + (p.gov && p.gov.hp > 0 ? GEN[p.gov.gen].nm : "無") +
+    "<h3>" + p.nm + '</h3><div class="kv"><span>供糧城池</span><b>' + (src ? src.nm + (p.sb ? "（經烽火台糧道）" : "") : p.starve ? "—（斷糧）" : "—") + "</b><span>城牆</span><b>" + Math.round(passWallNow(p)) + " / " + passWallMax(p) +
+    "</b><span>士氣</span><b>" + Math.round(p.mo === undefined ? 100 : p.mo) + (p.starve ? "（斷糧！" + (passArmies(p).length ? "有軍團駐守，不會投降" : "約 " + passEta(p) + " 回合後投降（第 " + (G.turn + passEta(p)) + " 回合）") + "）" : "") + "</b><span>守軍</span><b>" + passGuard(p).units.length + " 隊</b><span>守將</span><b>" + (p.gov && p.gov.hp > 0 ? GEN[p.gov.gen].nm : "無") +
     "</b><span>駐軍</span><b>" + passArmies(p).length + " / 2 支</b></div>" +
     '<div class="tabs">' + PASS_TABS.map((t) => '<button data-tab="' + t[0] + '" class="' + (UI.tab === t[0] ? "on" : "") + '">' + t[1] + "</button>").join("") + "</div>";
   const px = passProxy(p);
@@ -3886,7 +3909,8 @@ function reachMap(a) {
   G.armies.forEach((o) => {
     if (o !== a && o.f !== a.f) blocked.add(o.x + "," + o.y);
   });
-  const zoc = passZoc(a.f),
+  const zoc0 = passZoc(a.f),
+    zoc = zoc0.has(a.x + "," + a.y) ? new Set() : zoc0, // 已站在監視區山地上：允許走出來，不會被卡死
     mode = moveMode(a),
     mp = armyMp(a),
     best = o0,
@@ -4829,7 +4853,55 @@ function layerGuard(att, def) {
   if (ps && ps.o === def.f && passHostile(att.f, ps) && ps._brk !== G.turn) return { g: passGuard(ps), k: ps, nm: ps.nm, pass: ps };
   return null;
 }
+/** 電腦攻擊玩家前的提示：誰打誰、在哪打（野戰／攻城／攻關隘／攻城門） */
+function atkNotice(att, def) {
+  const L = layerGuard(att, def),
+    gl = (g) => (g && g.hp > 0 && GEN[g.gen] ? GEN[g.gen].nm : null);
+  let kind, nm, lead;
+  if (L) {
+    kind = L.pass ? "攻關隘" : "攻城";
+    nm = L.nm;
+    lead = L.pass ? gl(L.pass.gov) : null;
+  } else if (def.pass) {
+    kind = "攻關隘";
+    nm = def.pass.nm;
+    lead = gl(def.pass.gov);
+  } else if (def.gate) {
+    kind = "攻城門";
+    nm = def.gate.c.nm + GNAME[def.gate.d];
+  } else if (def.virtual && cityAt(def.x, def.y)) {
+    kind = "攻城";
+    nm = cityAt(def.x, def.y).nm;
+  } else {
+    kind = "野戰";
+    nm = armyName(def);
+  }
+  if (!lead) {
+    const l = leaderOf(def);
+    lead = l && GEN[l.gen] ? GEN[l.gen].nm : null;
+  }
+  const an = att.f === "N" || !FACS[att.f] ? "外族／野盜" : FACS[att.f].n;
+  return '<h2 class="lose">敵軍來襲</h2><p>【' + esc(an) + "】攻擊了你的【" + esc(nm) + "】" + (lead ? "（主將：" + esc(lead) + "）" : "") + '。</p><p class="mute">戰鬥類型：<b>' + kind + "</b>　地點：(" + def.x + "," + def.y + ")</p>" +
+    '<p class="mute">「觀看戰鬥」進入布陣與回放；「快速結算」直接以目前陣型出結果並寫入戰報。</p>';
+}
+/** 電腦進攻玩家時先跳提示（多次被攻擊依序跳）；選快速結算則略過布陣與回放，電腦回合照常跑完 */
 async function fight(att, def) {
+  let quick = false;
+  if (att.f !== G.pf && def.f === G.pf && !att.virtual && (!G.hero || tutDone())) {
+    const note = atkNotice(att, def);
+    quick = (await modal(note, ["觀看戰鬥", "快速結算"])) === 1;
+  }
+  att._quick = quick;
+  let out;
+  try {
+    out = await fightMain(att, def);
+  } finally {
+    att._quick = false;
+  }
+  if (quick && out && out.win !== undefined) G.report.push("【快速結算】" + armyName(att) + "進攻" + armyName(def) + "：" + (out.win === 0 ? "我方失利" : "我方擊退來犯") + "。詳見戰報。");
+  return out;
+}
+async function fightMain(att, def) {
   const L = layerGuard(att, def);
   if (!L) return fightCore(att, def);
   if (att.f === G.pf || def.f === G.pf) log(armyName(att) + "進攻" + L.nm + "：第一輪先攻城牆與守軍。");
@@ -4905,7 +4977,7 @@ async function fight1(att, def, again) {
       if (!autoPlaceOne(def.units, u)) def.units.pop();
     });
   if (def.f !== G.pf) addMil();
-  if (pl && !again) {
+  if (pl && !again && !att._quick) {
     const r = await formationUI(pl, pl === att ? def : att, { battle: true, att, def });
     if (r && r.flee) {
       const fo = pl === att ? def : att;
@@ -4953,7 +5025,7 @@ async function fight1(att, def, again) {
   out.round = att._rd;
   out.rounds = att._R;
   if (att._R > 1) out.ev.unshift({ k: "ph", n: "第 " + att._rd + "／" + att._R + " 回合" });
-  if (pl || (def.f === G.pf && def.virtual)) await replayUI(out, att, def); // 玩家的關隘／空城遭襲：也要看得到戰鬥過程
+  if ((pl || (def.f === G.pf && def.virtual)) && !att._quick) await replayUI(out, att, def); // 玩家的關隘／空城遭襲：也要看得到戰鬥過程
   if (!rot) {
     // 玩家野戰戰敗但仍有 10 隊以上：可後撤，或死戰到底（繼續下一回合戰鬥）
     const lo = out.win === 0 ? def : att;
@@ -9246,7 +9318,7 @@ function topHTML() {
     "</b>/" +
     armyMax(G.pf) +
     "</span></div>" +
-    '<div class="tools" role="group" aria-label="輔助功能"><button id="bTech" class="ghost" title="科技樹：查看各兵種與城池科技">科技樹</button><button id="bRep" class="ghost" title="歷次戰報">戰報</button><button id="bHelp" class="ghost" title="遊戲規則與說明">規則</button><button class="ghost sndbtn" id="bSnd"></button><button id="bSave" class="ghost" title="存檔／讀檔／返回標題畫面">選單</button></div></div>' +
+    '<div class="tools" role="group" aria-label="輔助功能"><button id="bTech" class="ghost" title="科技樹：查看各兵種與城池科技">科技樹</button><button id="bRep" class="ghost" title="歷次戰報">戰報</button><button id="bHelp" class="ghost" title="遊戲規則與說明">規則</button><button class="ghost sndbtn" id="bSnd"></button><button class="ghost sndcfg" id="bVol" title="音量設定" aria-label="音量設定">🎚</button><button id="bSave" class="ghost" title="存檔／讀檔／返回標題畫面">選單</button></div></div>' +
     '<div class="toprow actrow"><div class="grp" role="group" aria-label="戰略操作">' +
     heroBtnsHTML() +
     '<button id="bRos">人才<small> ' +
@@ -10280,17 +10352,14 @@ function tacticHints(me, foe, ctx) {
           FORM_DESC[need] +
           "）。",
       ]);
-    } else
+    } else {
+      const need = Object.keys(FORM_BEATS).find((k) => FORM_BEATS[k] === ff.k); // 魚鱗陣（bal）不在相剋環內：找不到剋制陣型
       H.push([
         "info",
-        "我方「" +
-          mf.n +
-          "」對敵方「" +
-          ff.n +
-          "」：無相剋。若改成「" +
-          FORM[Object.keys(FORM_BEATS).find((k) => FORM_BEATS[k] === ff.k)] +
-          "」可取得相剋加成。",
+        "我方「" + mf.n + "」對敵方「" + ff.n + "」：無相剋。" +
+          (need ? "若改成「" + FORM[need] + "」可取得相剋加成。" : ff.n + "不在相剋環內，靠兵種排位與將領適性取勝。"),
       ]);
+    }
   }
   // 弓弩被擠在前排／埋太深
   let front = 0,
@@ -10695,6 +10764,7 @@ function formationUI(me, foe, ctx) {
         resTray +
         '<h4>陣型範本</h4><div class="btns"><button data-fm="balanced">魚鱗陣</button><button data-fm="wedge">鋒矢陣</button><button data-fm="flank">雁行陣</button><button data-fm="turtle">龜甲陣</button>' +
         (ctx.battle && foe ? '<button data-fm="smart" class="primary">智能布陣</button>' : "") + "</div>" +
+        (ctx.battle ? '<div class="btns spdrow"><span class="mute">戰鬥速度</span>' + spdBtns(UI.speed || SPD.get(), "data-spd") + "</div>" : "") +
         '<div class="btns">' + (sel && sel.t === "cell" ? '<button data-fm="off">撤下</button>' : "") +
         (sel && sel.t !== "foe" && city() && inArmy(sel.id) ? '<button data-fm="toRes">移入預備營</button>' : "") +
         '<button data-fm="clear">全部撤下</button></div>';
@@ -10742,6 +10812,13 @@ function formationUI(me, foe, ctx) {
         fmb = e.target.closest("[data-fm]"),
         sqb = e.target.closest("[data-sq]"),
         tk = e.target.closest(".tray .u");
+      const spd = e.target.closest("[data-spd]");
+      if (spd) {
+        UI.speed = +spd.dataset.spd;
+        SPD.set(UI.speed);
+        draw();
+        return;
+      }
       const del = e.target.closest("[data-del]");
       if (del) {
         delSq(+del.dataset.del);
@@ -10905,6 +10982,7 @@ async function replayUI(out, att, def) {
   root.className = "ov rp";
   document.body.appendChild(root);
   const ps = att.f === G.pf ? 0 : 1;
+  if (UI.speed === 0) UI.speed = SPD.get(); // 上一場按「跳過」只管那一場；本場沿用記住的速度
   SND.setMode("battle");
   let cells = "";
   const grid = [...Array(10)].map(() => Array(10).fill(""));
@@ -10938,7 +11016,7 @@ async function replayUI(out, att, def) {
         '%"></b></i></div>'
       : "") +
     '<div id="rlog" class="rlog"></div></div></div>' +
-    '<div class="fmfoot"><button data-sp="1">慢</button><button data-sp="2">快</button><button data-sp="0">跳過</button><button id="rdone" class="primary" hidden>查看戰果</button></div></div>';
+    '<div class="fmfoot"><span class="mute">速度</span>' + spdBtns(UI.speed, "data-sp") + '<button data-sp="0" class="spd' + (UI.speed === 0 ? " on" : "") + '">跳過</button><button id="rdone" class="primary" hidden>查看戰果</button></div></div>';
   const el = (i) => root.querySelector('[data-uid="' + i + '"]'),
     lg = $("#rlog", root);
   const hpNow = {};
@@ -10947,9 +11025,12 @@ async function replayUI(out, att, def) {
   });
   root.onclick = (e) => {
     const b = e.target.closest("[data-sp]");
-    if (b) UI.speed = +b.dataset.sp;
+    if (!b) return;
+    UI.speed = +b.dataset.sp;
+    if (UI.speed) SPD.set(UI.speed);
+    root.querySelectorAll("[data-sp]").forEach((x) => x.classList.toggle("on", +x.dataset.sp === UI.speed));
   };
-  const dl = () => (UI.speed === 1 ? 150 : UI.speed === 2 ? 45 : 0);
+  const dl = () => (UI.speed === 3 ? 340 : UI.speed === 1 ? 150 : UI.speed === 2 ? 45 : 0);
   // 攻擊特效：攻擊者朝目標衝一下並描邊，另畫一條由攻擊者指向目標的細線，讓人看清「誰打誰」（跳過戰鬥時不播放）
   const board = root.querySelector(".board");
   const strike = (a, d, side) => {
@@ -10962,7 +11043,7 @@ async function replayUI(out, att, def) {
       vy = rd.top + rd.height / 2 - b.top - ay,
       len = Math.hypot(vx, vy) || 1,
       lunge = Math.min(len * 0.4, ra.width * 0.45),
-      dur = UI.speed === 1 ? 0.32 : 0.2;
+      dur = UI.speed === 3 ? 0.5 : UI.speed === 1 ? 0.32 : 0.2;
     a.style.setProperty("--lx", (vx / len) * lunge + "px");
     a.style.setProperty("--ly", (vy / len) * lunge + "px");
     a.style.setProperty("--ad", dur + "s");
@@ -13747,7 +13828,7 @@ function helpHTML() {
     "<h4>存檔</h4><p>頂欄「存檔」可選擇 5 個槽位儲存或讀取（覆蓋與刪除會先確認），每回合開始會自動存到「自動存檔」槽；標題頁「讀取存檔」可從任一槽繼續。存檔存在瀏覽器本機，換網址或清除瀏覽資料就不見了。</p>" +
     "<h4>統帥席位</h4><p>軍團編制人數＝基礎人數 12＋主將統帥×0.16＋其餘兩個席位的統帥×0.06。一隊可放任意數量的將領，但只有統帥最高的前 " + CMD_SLOTS + " 名計入編制，其餘將領是參謀：仍提供光環與戰力，卻不增加編制。軍團面板顯示「統帥席位」。</p>" +
     "<h4>內政建設</h4><p>城池「內政」分頁：派駐將領為文官（Lv3 城可 2 名），選擇農田、商業、城牆或兵營開工。<b>建設需累積分數（400＋100×等級），每回合進度＝駐城文官「政」的總和</b>：政 100 約 4 回合、政 50 約 8 回合；兩名文官有 1.2 倍加成。升級後產出大增（農田糧 +14／級、商業金 +14／級），開工費用不高，是長期最划算的投資。</p>" +
-    "<h4>關隘</h4><p>關隘（地圖「關」）有城牆（450）與比同級城池略強的守軍，由最近的己方城池供糧，<b>不會斷糧</b>；供糧城池失守會改由別的城池供給，附近無己方城池則向最近的城池之主投降。己方關隘可「組建軍團」（點關隘；有軍團時再點一次）、修繕城牆，兩格內視同城池補給範圍。<b>敵方關隘兩格內的山地無法翻越</b>，想過關必須攻下關隘或繞遠路；佔領後守軍需數回合恢復。</p><h4>糧食補給</h4><p>糧食存放在各城糧倉。軍團自帶糧草，在己方城池補給範圍（Lv3 城 3 格、其餘 2 格，地圖淡藍框）內自動由糧倉補滿；出了範圍只能消耗自帶糧草，斷糧則士氣下滑。軍團可在野外「建烽火台」（金 30；初始上限 10 座，每級城池戰略科技「烽火術」+3、最多 40 座，可自行拆除但不退錢，便宜但容易被拔；費用<b>先扣軍團隨身軍資，不足才動用供糧／最近城池的金庫</b>）：與己方城池補給圈或另一座已接通的烽火台相距 6 步內就接通糧道（綠色「烽」），周圍 2 步的軍團便由供糧城池的糧倉補給，<b>但糧道與補給都不能越過山地</b>：山地格本身補不到，山脈另一側也接不上，必須繞路或由關隘、平地通過；建在山地上的烽火台只有視野、不接通糧道，可一路搭台推進遠征；電腦軍團會專程來拔除烽火台，被敵軍佔據即焚毀、糧道隨之中斷；未接通的烽火台會標出橙色的可接通範圍。軍團隨身糧草只夠約 <b>4 回合</b>，每名士兵、武將都要吃飯，遠征必須規劃糧道。<b>軍資</b>：軍團可隨身攜帶金錢（上限 100＋每兵 6），在城池的「軍團」分頁按「領軍資 +50」從金庫領取、「軍資 -50 存入」存回，因此能把錢從一座城帶到另一座城；建烽火台先花軍資，城池金庫發餉不足時也會動用軍資。預備營與俘虜營也由糧倉供給。</p>" +
+    "<h4>關隘</h4><p>關隘（地圖「關」）有城牆（450）與比同級城池略強的守軍，由最近的己方城池供糧（16 格內）；距離太遠時，只要關隘 2 步內有<b>已接通糧道的己方烽火台</b>（電腦為糧道營）也算供糧正常，供糧城池即該烽火台的供糧城。<b>斷糧</b>時士氣每回合 −10，低於 30 且無軍團駐守就向最近的城池之主投降（關隘面板會顯示預估回合，斷糧第一回合戰報會警告）。己方關隘可「組建軍團」（點關隘；有軍團時再點一次）、修繕城牆，兩格內視同城池補給範圍。<b>敵方關隘周圍 5×5 範圍（含斜角）的山地無法翻越</b>，想過關必須攻下關隘或繞遠路；佔領後守軍需數回合恢復。</p><h4>糧食補給</h4><p>糧食存放在各城糧倉。軍團自帶糧草，在己方城池補給範圍（Lv3 城 3 格、其餘 2 格，地圖淡藍框）內自動由糧倉補滿；出了範圍只能消耗自帶糧草，斷糧則士氣下滑。軍團可在野外「建烽火台」（金 30；初始上限 10 座，每級城池戰略科技「烽火術」+3、最多 40 座，可自行拆除但不退錢，便宜但容易被拔；費用<b>先扣軍團隨身軍資，不足才動用供糧／最近城池的金庫</b>）：與己方城池補給圈或另一座已接通的烽火台相距 6 步內就接通糧道（綠色「烽」），周圍 2 步的軍團便由供糧城池的糧倉補給，<b>但糧道與補給都不能越過山地</b>：山地格本身補不到，山脈另一側也接不上，必須繞路或由關隘、平地通過；建在山地上的烽火台只有視野、不接通糧道，可一路搭台推進遠征；電腦軍團會專程來拔除烽火台，被敵軍佔據即焚毀、糧道隨之中斷；未接通的烽火台會標出橙色的可接通範圍。軍團隨身糧草只夠約 <b>4 回合</b>，每名士兵、武將都要吃飯，遠征必須規劃糧道。<b>軍資</b>：軍團可隨身攜帶金錢（上限 100＋每兵 6），在城池的「軍團」分頁按「領軍資 +50」從金庫領取、「軍資 -50 存入」存回，因此能把錢從一座城帶到另一座城；建烽火台先花軍資，城池金庫發餉不足時也會動用軍資。預備營與俘虜營也由糧倉供給。</p>" +
     "<h4>倉庫與商店</h4><p>隊伍倉庫上限 10 件、城池倉庫 40 件，可在城池「倉庫」分頁調撥糧與裝備；將領只能使用自己隊伍與所在城池的倉庫。「市集」可買賣糧食與裝備（商業等級越高賣價越好）。</p>" +
     "<h4>駐軍容量</h4><p>城池越大，可同時駐紮的軍團越多：Lv1 城 1 支、Lv2 城 2 支、Lv3 城 3 支；城內「兵營」建設達 Lv3 再 +1。駐軍已滿的城，其他軍團無法進入停留（可停在城外補給範圍內）。守軍越多，被攻擊時可選擇的迎戰軍團也越多。</p>" +
     "<h4>武將與文官</h4><p>共 100 多名武將與文官（文官標「文」：武力低、智謀與政治高，適合派駐內政或帶弓兵放火計／治療）。在野人才分佈各城：到城池「人才」分頁或上方「人才」名冊招攬，可選一般或厚禮招攬；「訪賢」花錢尋訪無名人才（尋常／良才／名士，能力隨機）；己方城池也會隨機出現新人才。AI 勢力同樣會招攬。</p>" +
@@ -13964,7 +14045,7 @@ function showTitle(view) {
     render();
     requestAnimationFrame(centerHome);
   };
-  o.insertAdjacentHTML("beforeend", '<button class="sndbtn tsnd" id="tSnd"></button>');
+  o.insertAdjacentHTML("beforeend", '<button class="sndbtn tsnd" id="tSnd"></button><button class="tsnd sndcfg" id="tVol" title="音量設定" aria-label="音量設定">🎚</button>');
   document.body.appendChild(o);
   SND.paint();
 }
@@ -13973,6 +14054,9 @@ const SND = (() => {
   const KEY = "fhsg-snd"; // 新增的獨立設定鍵（"0" 靜音／"1" 開啟）；不動任何既有存檔鍵
   let ctx = null, master, sfxB, musB, nz, muted = false, mode = "calm", timer = null, tick = 0, nextT = 0, started = false;
   try { muted = localStorage.getItem(KEY) === "0"; } catch (e) {}
+  const VK = { m: "fhsg-vol-m", s: "fhsg-vol-s" }; // 新增：音樂／音效音量（0–100，預設 50＝原本的低音量）
+  const vol = { m: 50, s: 50 };
+  try { ["m", "s"].forEach((k) => { const v = localStorage.getItem(VK[k]); if (v !== null && v !== "" && !isNaN(+v)) vol[k] = Math.max(0, Math.min(100, Math.round(+v))); }); } catch (e) {}
   const AC = window.AudioContext || window.webkitAudioContext;
   const VOL = 0.5, MUS = 0.2, SFX = 0.6; // 預設低音量
   const base = [293.66, 329.63, 369.99, 440, 493.88]; // 宮商角徵羽（D 宮）：D E F# A B
@@ -13982,8 +14066,8 @@ const SND = (() => {
     try {
       ctx = new AC();
       master = ctx.createGain(); master.gain.value = muted ? 0 : VOL; master.connect(ctx.destination);
-      sfxB = ctx.createGain(); sfxB.gain.value = SFX; sfxB.connect(master);
-      musB = ctx.createGain(); musB.gain.value = MUS; musB.connect(master);
+      sfxB = ctx.createGain(); sfxB.gain.value = SFX * 2 * vol.s / 100; sfxB.connect(master);
+      musB = ctx.createGain(); musB.gain.value = MUS * 2 * vol.m / 100; musB.connect(master);
       const len = ctx.sampleRate; nz = ctx.createBuffer(1, len, ctx.sampleRate);
       const d = nz.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     } catch (e) { ctx = null; return false; }
@@ -14067,6 +14151,26 @@ const SND = (() => {
     if (ctx) { master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(v ? 0 : VOL, ctx.currentTime, 0.05); if (!v) { nextT = Math.max(nextT, ctx.currentTime + 0.1); } }
     paint();
   }
+  function setVol(k, v) { // 即時生效；0＝該類靜音
+    v = Math.max(0, Math.min(100, Math.round(+v) || 0)); vol[k] = v;
+    try { localStorage.setItem(VK[k], v); } catch (e) {}
+    if (ctx) (k === "m" ? musB : sfxB).gain.setTargetAtTime((k === "m" ? MUS : SFX) * 2 * v / 100, ctx.currentTime, 0.03);
+  }
+  function panel() {
+    return '<h2>音量設定</h2><div class="volp"><label>音樂 <b id="vmv">' + vol.m + '</b><input type="range" min="0" max="100" step="1" value="' + vol.m + '" data-vol="m" aria-label="音樂音量"></label><label>音效 <b id="vsv">' + vol.s + '</b><input type="range" min="0" max="100" step="1" value="' + vol.s + '" data-vol="s" aria-label="音效音量"></label><p class="mute">拉到 0 即該類靜音；🔊／🔇 按鈕可一次全部開關。調整即時生效並自動記住。</p></div>';
+  }
+  document.addEventListener("input", (e) => {
+    const r = e.target.closest && e.target.closest("[data-vol]");
+    if (!r) return;
+    unlock(); setVol(r.dataset.vol, r.value);
+    const b = document.getElementById(r.dataset.vol === "m" ? "vmv" : "vsv"); if (b) b.textContent = vol[r.dataset.vol];
+    if (r.dataset.vol === "s") play("click");
+  });
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest(".sndcfg");
+    if (!b) return;
+    e.stopPropagation(); unlock(); modal(panel(), ["完成"]);
+  }, true);
   function paint() { document.querySelectorAll(".sndbtn").forEach((b) => { b.textContent = muted ? "🔇" : "🔊"; b.title = muted ? "音樂與音效：已靜音（點擊開啟）" : "音樂與音效：開啟（點擊靜音）"; b.setAttribute("aria-label", b.title); b.setAttribute("aria-pressed", muted ? "true" : "false"); }); }
   /* —— 音效 —— */
   const last = {};
@@ -14087,7 +14191,7 @@ const SND = (() => {
   };
   const GATE = { hit: 35, crit: 60, swing: 50, step: 150, click: 30, die: 60 };
   function play(n) {
-    if (muted || !ctx || !S[n]) return;
+    if (muted || !ctx || !S[n] || vol.s === 0) return;
     if (ctx.state === "suspended") ctx.resume();
     if (GATE[n] && !gate(n, GATE[n])) return;
     try { S[n](ctx.currentTime + 0.005); } catch (e) {}
@@ -14109,7 +14213,7 @@ const SND = (() => {
     e.stopPropagation(); unlock(); setMuted(!muted); if (!muted) play("click");
   }, true);
   document.addEventListener("visibilitychange", () => { if (!ctx) return; if (document.hidden) ctx.suspend(); else if (!muted) { ctx.resume(); nextT = ctx.currentTime + 0.1; } });
-  return { play, setMode, paint, get muted() { return muted; } };
+  return { play, setMode, paint, setVol, get vol() { return vol; }, get muted() { return muted; } };
 })();
 /* 以包裝方式掛上音效（不改原函式內容）：移動、招募、結局 */
 (() => {
