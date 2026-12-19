@@ -3,7 +3,7 @@
 **以兵為子，布陣定天下。**
 戰棋式大地圖戰略 × 軍團布陣自走棋
 
-[▶遊玩影片]([url](https://youtu.be/--NvmL1tOdQ))　[▶直接遊玩]([url](https://github.com/mEasyGaze/luozi-sanguo))
+▶[遊玩影片](https://youtu.be/--NvmL1tOdQ)　▶[直接遊玩](https://github.com/mEasyGaze/luozi-sanguo)
 
 [完整遊戲企劃書](docs/遊戲企劃書.md)
 
