@@ -40,13 +40,62 @@ h2,h3,h4{margin:0}
 #top{display:flex;flex-direction:column;gap:6px}
 .toprow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px}
 .tools{display:flex;gap:4px;margin-left:auto}
+/* ===== 右下角軍團面板：兩欄緊湊；資訊區可捲、按鈕區固定在底部 ===== */
+#side:has(>.ap){overflow:hidden}
+.ap{display:flex;flex-direction:column;min-height:0;flex:1 1 auto;gap:8px}
+.ap-info{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:6px;padding-right:2px}
+.ap-act{flex:none;display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px solid var(--line);background:var(--panel)}
+.kv2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;border-top:1px solid var(--line)}
+.kv2>div{display:grid;grid-template-columns:4.4em minmax(0,1fr);gap:6px;padding:3px 0;border-bottom:1px dashed var(--line);font-size:13px;line-height:1.35;min-width:0}
+.kv2>div.full{grid-column:1/-1}
+.kv2 span{color:var(--mute);white-space:nowrap}
+.kv2 b{font-weight:500;font-variant-numeric:tabular-nums;min-width:0;overflow-wrap:anywhere}
+#side .morow,#side .soldiers{display:grid;grid-template-columns:4.4em minmax(0,1fr) auto;gap:0 6px;align-items:center;margin:0;padding:3px 0;border-bottom:1px dashed var(--line);font-size:13px}
+#side .morow>span,#side .soldiers>span{color:var(--mute)}
+#side .morow .mobar{flex:none;width:100%}
+#side .morow em{grid-column:2/-1}
+#side .soldiers{grid-template-columns:4.4em minmax(0,1fr);align-items:start}
+#side .chips{padding:0;gap:4px}
+details.gen>summary{cursor:pointer;font-size:12px;letter-spacing:.14em;color:var(--mute);padding:4px 0;list-style:none;display:flex;align-items:center;gap:6px;user-select:none}
+details.gen>summary::-webkit-details-marker{display:none}
+details.gen>summary::before{content:"▾";transition:transform .15s}
+details.gen:not([open])>summary::before{transform:rotate(-90deg)}
+details.gen>summary small{font-size:12px;letter-spacing:0}
+#side .gl li{grid-template-columns:4.2em 1fr 48px auto}
+#side .cmdbar,#side .btns.acts{display:grid;gap:6px;margin:0}
+#side .cmdbar{grid-template-columns:repeat(3,minmax(0,1fr))}
+#side .btns.acts{grid-template-columns:repeat(2,minmax(0,1fr))}
+#side .cmdbar button,#side .btns.acts button{width:100%;min-height:34px;padding:4px 6px;line-height:1.25;white-space:normal}
+#side .btns.acts .wide{grid-column:1/-1}
+#side .btns.acts button.primary.wide{min-height:38px;font-size:15px;letter-spacing:.2em}
+#side .cmdbar button:not(.primary),#side .btns.acts button:not(.primary){background:var(--panel2);font-weight:500}
+#side .ap-act p{font-size:12.5px}
+#side .ap-act p.mute>button[data-act=bsg]{width:100%;min-height:34px}
+/* ===== 布陣／戰鬥畫面按鈕：大小一致、對齊成列、「開戰」最醒目 ===== */
+.fmside .btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:6px;align-items:stretch}
+.fmside .btns button{min-height:36px;padding:5px 8px;width:100%;white-space:normal;line-height:1.25}
+.fmside .btns .wide,.fmside .btns:not(.spdrow)>.mute{grid-column:1/-1}
+.fmside .btns.spdrow{grid-template-columns:auto repeat(3,minmax(0,1fr));align-items:center}
+.fmside .btns.spdrow .mute{white-space:nowrap}
+.fmfoot{align-items:center;flex-wrap:wrap}
+.fmfoot button{min-width:84px;min-height:40px;padding:6px 14px}
+.fmfoot .spd{min-width:60px}
+.fmfoot .mute{margin-right:2px}
+.fmfoot button.ghost{margin-right:auto;border-color:var(--line)}
+.fmfoot button.primary{min-width:150px;min-height:44px;font-size:17px;letter-spacing:.3em;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.fmfoot #rdone{margin-left:auto}
+.fmfoot .mute+.spd{margin-left:0}
+.tools .sndbtn{font-size:16px;color:var(--ink);border-color:var(--line);background:var(--panel2)}
+@media(max-width:520px){.fmfoot button.primary{flex:1 1 100%}.fmfoot #rdone{flex:1 1 100%;margin-left:0}}
 .spd.on{background:var(--gold,#8a6410);color:#fff;border-color:transparent}
 .spdrow{align-items:center}
-.sndcfg{min-width:40px;padding:4px 8px;line-height:1}
 .sndbtn{min-width:40px;padding:4px 8px;line-height:1}
 .ti .tsnd{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:10px;z-index:5;min-height:40px}
-.ti #tVol{right:58px}
-.volp label{display:flex;gap:10px;align-items:center;margin:14px 0}.volp input{flex:1;min-width:0}.volp b{min-width:28px;text-align:right}
+.sndpop{position:fixed;z-index:9999;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.28);padding:12px 14px;display:flex;flex-direction:column;gap:10px;font-size:14px}
+.sndpop .sp-r{display:grid;grid-template-columns:2.4em 1fr 2.2em;gap:10px;align-items:center}
+.sndpop .sp-r input{min-width:0;width:100%;margin:0}
+.sndpop .sp-r b{text-align:right;font-weight:500;font-variant-numeric:tabular-nums}
+.sndpop .sp-m{display:flex;gap:8px;align-items:center;padding-top:8px;border-top:1px solid var(--line);cursor:pointer}
 button.ghost{background:none;border-color:transparent;color:var(--mute);font-size:12px;min-height:28px;padding:2px 9px}
 button.ghost:hover{color:var(--ink);border-color:var(--line)}
 .grp{display:flex;flex-wrap:wrap;gap:6px}
@@ -159,6 +208,17 @@ ul{list-style:none;margin:0;padding:0}
 .u .fl{position:absolute;left:50%;top:-2px;transform:translateX(-50%);color:#ffe08a;font:900 calc(var(--bs)*.34) sans-serif;text-shadow:0 1px 2px #000,0 0 4px #000;animation:fl .8s forwards;pointer-events:none;z-index:6;white-space:nowrap}
 .u .fl.heal{color:#8ff0a8}
 .rboard{position:relative}
+.wallrow{grid-column:1/-1;position:relative;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:0 10px;height:var(--bs);overflow:hidden;color:#f7efe0;font:700 12px sans-serif;letter-spacing:.1em;background:repeating-linear-gradient(90deg,#8a7d68 0 26px,#6f6453 26px 28px),#7a6e5b;border-block:3px solid #4a4032;box-shadow:inset 0 3px 0 rgba(255,255,255,.18),inset 0 -4px 0 rgba(0,0,0,.25);transition:filter .15s}
+.wallrow span{text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.wallrow i{display:block;height:8px;background:rgba(0,0,0,.45);border-radius:4px;overflow:hidden}
+.wallrow i b{display:block;height:100%;background:linear-gradient(90deg,#d9a53a,#f1cf6a);transition:width .25s}
+.wallrow.hit{animation:wallhit .28s}
+@keyframes wallhit{0%{filter:brightness(1.9) saturate(1.6);transform:translateX(0)}30%{transform:translateX(-3px)}60%{transform:translateX(3px)}100%{filter:none;transform:none}}
+.wallrow .wimp{position:absolute;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:radial-gradient(circle,#fff6c4 0,#ffb84a 45%,transparent 70%);animation:wimp .4s ease-out forwards;pointer-events:none}
+@keyframes wimp{from{transform:scale(.3);opacity:1}to{transform:scale(1.8);opacity:0}}
+.wallrow.broken{background:repeating-linear-gradient(90deg,#6a5f50 0 9px,#4f463a 9px 14px,#7b6f5d 14px 20px);opacity:.6;filter:saturate(.5);border-style:dashed}
+.wallrow.broken i b{width:0!important}
+@media(prefers-reduced-motion:reduce){.wallrow.hit,.wallrow .wimp{animation:none}}
 .u.atk{animation:atk var(--ad,.3s) ease-out;z-index:5;outline:2px solid #ffe08a;outline-offset:1px}
 @keyframes atk{0%{transform:none}35%{transform:translate(var(--lx),var(--ly)) scale(1.14)}100%{transform:none}}
 .atkline{position:absolute;height:3px;margin-top:-1.5px;transform-origin:0 50%;pointer-events:none;z-index:4;border-radius:2px;animation:atkl var(--ad,.3s) ease-out forwards}
@@ -1776,6 +1836,7 @@ function simulate(A, B, rnd) {
   const col = (si, c) => cs.filter((x) => x.si === si && x.alive && x.c === c).sort((a, b) => a.r - b.r);
   const depth = (x) => col(x.si, x.c).indexOf(x) + 1;
   const ranged = (x) => x.cls === "arc" || x.cls === "xbw";
+  const meleeU = (x) => !!CLS[x.cls].melee || x.cls === "cav"; // 騎兵沒有 melee 旗標，但屬近戰：城牆未倒前同樣不能越牆
   let phase = -1;
   function hit(x, t, mult, kind, pierce) {
     const atk = x.st.atk * x.am * moA(x.mo);
@@ -1977,7 +2038,7 @@ function simulate(A, B, rnd) {
         x.done = true; // 潰散不行動；動搖有一成機率遲疑
         continue;
       }
-      if (wallOn() && x.si === 0 && CLS[x.cls].melee && x.cls !== "sge") {
+      if (wallOn() && x.si === 0 && meleeU(x) && x.cls !== "sge") {
         // 攻城：城牆未破時，近戰單位只能攀城撞門攻擊城牆（第一排較有效、騎兵較差、重甲較強），不能直接打到守軍
         const k = (depth(x) === 1 ? 0.6 : 0.35) * (x.cls === "cav" ? 0.6 : x.cls === "hvy" ? 1.2 : 1),
           v = Math.round(x.st.atk * x.am * (0.9 + rnd() * 0.2) * k);
@@ -2002,6 +2063,8 @@ function simulate(A, B, rnd) {
     if (!x.alive) return;
     const sk = x.g.sk;
     let T;
+    // 攻城：城牆未倒前，攻方近戰將領（含騎兵）的近戰特技打不到牆後守軍
+    if (wallOn() && x.si === 0 && meleeU(x) && (sk === "slash" || sk === "wushuang" || sk === "roar")) return;
     ev.push({ k: "sk", a: x.i, n: SK[sk].n });
     if (sk === "slash") {
       T = near(x, 2).sort((a, b) => (b.g ? 2 : 0) + b.st.atk / 30 - ((a.g ? 2 : 0) + a.st.atk / 30))[0];
@@ -3109,7 +3172,7 @@ function startTurn() {
   G.cities.forEach((c) => {
     const m = wallMax(c);
     if (c.wh === undefined) c.wh = m;
-    if (!c.sg || c.sg < G.turn - 1) c.wh = Math.min(m, c.wh + Math.ceil(m * 0.1));
+    if (c.sg !== G.turn) c.wh = Math.min(m, c.wh + Math.ceil(m * 0.1));
   });
   passTick();
   G.cities.forEach((c) => {
@@ -3734,7 +3797,7 @@ function passTick() {
   passList().forEach((p) => {
     const m = passWallMax(p);
     if (p.wh === undefined) p.wh = m;
-    if (!p.sg || p.sg < G.turn - 1) p.wh = Math.min(m, p.wh + Math.ceil(m * 0.1));
+    if (p.sg !== G.turn) p.wh = Math.min(m, p.wh + Math.ceil(m * 0.1));
     const near = (o) => {
       let b = null,
         bd = 99;
@@ -4846,8 +4909,8 @@ function layerGuard(att, def) {
   if (def.virtual || att.virtual || att.f === def.f) return null;
   if (def.gar !== null && def.gar !== undefined) {
     const c = G.cities[def.gar];
-    if (c && c.o === def.f && c.o !== att.f && c.lv >= 2 && militiaN(c) > 0 && c._brk !== G.turn) return { g: virtArmy(c), k: c, nm: c.nm };
-    return null;
+    return null; // 城池：依序先打駐軍（含城牆），最後才打城池守備兵（內城），不再把守備兵排在最前面
+
   }
   const ps = passAt(def.x, def.y);
   if (ps && ps.o === def.f && passHostile(att.f, ps) && ps._brk !== G.turn) return { g: passGuard(ps), k: ps, nm: ps.nm, pass: ps };
@@ -4901,7 +4964,78 @@ async function fight(att, def) {
   if (quick && out && out.win !== undefined) G.report.push("【快速結算】" + armyName(att) + "進攻" + armyName(def) + "：" + (out.win === 0 ? "我方失利" : "我方擊退來犯") + "。詳見戰報。");
   return out;
 }
+/** 攻城時敵城駐有兩支以上軍隊：回傳依「防守方」決定的順序（戰力高者先守）；其餘情況回傳 null（沿用原流程） */
+function siegeOrder(att, def) {
+  if (att.f !== G.pf || att.virtual || def.virtual || att.f === def.f) return null;
+  const c = cityAt(def.x, def.y);
+  if (!c || c.o !== def.f || !atWar(att.f, c.o)) return null;
+  const L = armiesAt(def.x, def.y).filter((z) => z.f === def.f && !z.virtual && z.units.length);
+  if (L.length < 1) return null;
+  return L.sort((p, q) => power(q) - power(p) || p.id - q.id);
+}
+/** 攻城完整順序（玩家攻城）：駐軍依防守方順序逐支迎戰（城牆在第一場先打，牆崩前不分勝負），駐軍全滅後才輪到城池守備兵（內城）；
+ *  每場之間詢問「繼續進攻／本回合停止」；停止則停在目前進度、城不換手，已擊潰的場次不重打；每場都打完才換手。
+ *  單場打滿回合上限判平局：該場平局、攻方撤退、本回合不再進攻。 */
+async function fightSiege(att, order) {
+  const c = cityAt(order[0].x, order[0].y);
+  const innerLeft = c.lv >= 2;
+  if (order.length > 1) {
+    const names = order.map((z) => armyName(z)).join(" → ");
+    log(c.nm + "守軍列陣，防守順序：" + names);
+    G.report.push(c.nm + "守軍依序迎戰：" + names);
+    toast(c.nm + "守軍防守順序：" + names);
+  }
+  const ask = async (done, nextNm, rest) => {
+    const r = await modal(
+      "<h2>攻城戰況</h2><p>已擊潰" + esc(done) + "。" + rest + "下一場：<b>" + esc(nextNm) + "</b>。</p><p class=\"mute\">我軍兵力與士氣不會自動恢復；「本回合停止」可等下回合再攻，已擊潰的場次不會重打。</p>",
+      ["繼續進攻", "本回合停止"],
+    );
+    return r === 0;
+  };
+  let out;
+  att._pick = true; // 不再逐支詢問攻擊目標
+  att._siege = true;
+  att._cityTaken = null;
+  try {
+    for (let i = 0; i < order.length; i++) {
+      const g = order[i];
+      if (!G.armies.includes(att) || !G.armies.includes(g)) break;
+      out = await fightOne(att, g);
+      if (out.win !== 0 || !G.armies.includes(att)) return out; // 戰敗、平局或全滅：結束（平局時城不換手）
+      const left = order.slice(i + 1).filter((z) => G.armies.includes(z) && z.units.length);
+      if (left.length) {
+        const gi = (z) => "第 " + (order.indexOf(z) + 1) + " 支守軍（" + armyName(z) + "）";
+        if (!(await ask(gi(g), gi(left[0]), c.nm + "城內尚有 <b>" + left.length + "</b> 支守軍" + (innerLeft ? "與城池守備兵" : "") + "。"))) {
+          G.report.push(armyName(att) + "攻" + c.nm + "：擊潰第 " + (i + 1) + " 支守軍後暫停，城內尚有 " + left.length + " 支守軍" + (innerLeft ? "與守備兵" : "") + "。");
+          return out;
+        }
+      }
+    }
+    const ck = att._cityTaken; // 駐軍全滅、城內沒有其他敵軍：接著打城池守備兵（內城）
+    att._cityTaken = null;
+    if (ck && G.armies.includes(att)) {
+      const last = order[order.length - 1];
+      if (!(await ask("第 " + order.length + " 支守軍（" + armyName(last) + "）", ck.nm + "城池守備兵（內城）", ck.nm + "的駐軍已全數擊潰，"))) {
+        G.report.push(armyName(att) + "攻" + ck.nm + "：駐軍已全數擊潰，暫停於內城之前，城池尚未攻下。");
+        return out;
+      }
+      const out2 = await fightMain(att, virtArmy(ck));
+      if (G.armies.includes(att) && out2.win === 0) await moveArmy(att, ck.x, ck.y, true);
+      return out2;
+    }
+  } finally {
+    att._pick = false;
+    att._siege = false;
+    att._cityTaken = null;
+  }
+  return out;
+}
 async function fightMain(att, def) {
+  const order = siegeOrder(att, def);
+  if (order) return fightSiege(att, order);
+  return fightOne(att, def);
+}
+async function fightOne(att, def) {
   const L = layerGuard(att, def);
   if (!L) return fightCore(att, def);
   if (att.f === G.pf || def.f === G.pf) log(armyName(att) + "進攻" + L.nm + "：第一輪先攻城牆與守軍。");
@@ -4929,12 +5063,14 @@ async function fightMain(att, def) {
 async function fightCore(att, def) {
   let out = await fight1(att, def, false),
     n = 0;
-  while (out.rot && n++ < 8 && (att.virtual || G.armies.includes(att)) && (def.virtual || G.armies.includes(def)))
+  while (out.rot && n++ < MAXR && (att.virtual || G.armies.includes(att)) && (def.virtual || G.armies.includes(def)))
     out = await fight1(att, def, true);
   return out;
 }
 /** 戰鬥回合數＝雙方隊數較多者；大軍團側陣亡即時補位且士氣不損，單隊一方從第 2 回合起疲勞（士氣 −20）。
  *  全部回合打完（或一方全滅）才分勝負：比較雙方剩餘總血量。 */
+/** 單場戰鬥回合上限：打滿仍未分勝負（一方全滅，且攻城時城牆已崩）判平局 */
+const MAXR = 30;
 const hpSum = (L) => L.reduce((s, u) => s + (u.fell ? 0 : u.hp), 0);
 async function fight1(att, def, again) {
   if (again) {
@@ -4942,14 +5078,16 @@ async function fight1(att, def, again) {
   } else if (def.f === G.pf && !def.virtual) {
     const L = armiesAt(def.x, def.y).filter((z) => z.f === G.pf && z.units.length);
     if (L.length > 1) def = await chooseArmy(L, "選擇迎戰軍團", "敵軍來襲！同一處駐有多支軍團，請選擇由哪一支出戰。");
-  } else if (att.f === G.pf && !def.virtual) {
+  } else if (att.f === G.pf && !def.virtual && !att._pick) {
     const L = armiesAt(def.x, def.y).filter((z) => z.f === def.f && z.units.length);
     if (L.length > 1) def = await chooseArmy(L, "選擇攻擊目標", "此處駐有多支敵軍，請選擇要攻擊的一支。");
   }
   if (!again) {
     [att, def].forEach(sqEnter);
-    att._R = def._R = Math.max(att._corps ? corpsN({ units: att.units.concat(att._res) }) : 1, def._corps ? corpsN({ units: def.units.concat(def._res) }) : 1);
+    att._R = def._R = MAXR;
+    att._ask = def._ask = 0;
     [att, def].forEach((z) => (z._hp0 = hpSum(z.units.concat(z._res)) || 1));
+    [att, def].forEach((z) => (z._n00 = z.units.length + z._res.length));
   } else {
     [att, def].forEach((z) => {
       z._rd++;
@@ -5004,40 +5142,58 @@ async function fight1(att, def, again) {
   const milOn = out.cs.filter((x) => x.u.mil);
   def.milN = milOn.length;
   def.milAlive = milOn.filter((x) => x.alive).length;
-  def.units = def.units.filter((u) => !u.mil);
+  if (!again) def._mhp0 = milOn.reduce((t, x) => t + x.hp0, 0);
   att.milN = 0;
   att.milAlive = 0;
-  const last = att._rd >= att._R,
-    left = [att, def].map((z, i) => out.R[i].alive - (i ? def.milAlive : 0) + z._res.length),
-    rot0 = !last && left[0] > 0 && left[1] > 0;
-  let rot = rot0;
-  if (!rot && att._R > 1) {
-    // 最後一回合：以全程剩餘總血量（含後備隊）判勝負
-    const h = [att, def].map((z) => hpSum(z.units.concat(z._res))),
-      win = left[0] === 0 ? 1 : left[1] === 0 ? 0 : h[0] > h[1] ? 0 : 1,
-      li = win === 0 ? 1 : 0,
-      z = li === 0 ? att : def;
-    out.win = win;
-    out.R[li].ratio = h[li] / z._hp0;
-    out.R[li].alive = left[li];
+  /* ===== 勝負判定（兩階段加平局）=====
+     只看「一方全滅」，不看「這一輪打完誰血多」，也不因單一單位陣亡就判勝負：
+       攻方勝：守軍（含城池守備兵、後備隊）全滅（城牆是否崩塌不影響）；
+       守方勝：攻方全滅（攻方撤退／突圍走脫另在陣型畫面處理）；
+       平局：打滿 MAXR 回合、或整輪雙方都沒造成任何傷害（雙方都已無力再戰）仍未分勝負。
+     牆未倒時近戰只能打牆（simulate 內處理），但守軍全滅就直接結束，不必再打牆。 */
+  const left = [att, def].map((z, i) => out.R[i].alive + z._res.length),
+    hits = out.ev.some((e) => e.k === "hit" || e.k === "wall"),
+    hpT = [att, def].map((z) => hpSum(z.units.concat(z._res)));
+  let rot = false;
+  if (left[0] === 0) out.win = 1;
+  else if (left[1] === 0) out.win = 0; // 守軍全滅即攻方勝，城牆狀態不影響
+  else if (att._rd >= att._R || !hits) {
+    out.win = 1;
+    out.draw = 1;
+  } else rot = true;
+  if (!rot) {
+    [0, 1].forEach((i) => {
+      const z = i ? def : att;
+      out.R[i].ratio = Math.min(1, hpT[i] / (z._hp0 + (i ? z._mhp0 || 0 : 0)));
+      out.R[i].alive = left[i];
+    });
   }
   out.rot = rot;
   out.round = att._rd;
   out.rounds = att._R;
-  if (att._R > 1) out.ev.unshift({ k: "ph", n: "第 " + att._rd + "／" + att._R + " 回合" });
-  if ((pl || (def.f === G.pf && def.virtual)) && !att._quick) await replayUI(out, att, def); // 玩家的關隘／空城遭襲：也要看得到戰鬥過程
-  if (!rot) {
-    // 玩家野戰戰敗但仍有 10 隊以上：可後撤，或死戰到底（繼續下一回合戰鬥）
-    const lo = out.win === 0 ? def : att;
-    if (lo.f === G.pf && !lo.virtual && lo.gar === null && !lo.camp && !lo.tut && G.armies.includes(lo) && left[lo === att ? 0 : 1] >= 10) {
+  if (rot || att._rd > 1) out.ev.unshift({ k: "ph", n: "第 " + att._rd + " 回合" });
+  if ((pl || (def.f === G.pf && def.virtual)) && !att._quick) await replayUI(out, att, def);
+  if (!rot) def.units = def.units.filter((u) => !u.mil); // 守備兵只在本場戰鬥中存在 // 玩家的關隘／空城遭襲：也要看得到戰鬥過程
+  if (rot) {
+    // 多回合戰鬥：玩家一方明顯落後（剩餘血量較少）且仍有 10 隊以上能戰時，可選後撤或死戰到底（約每 3 回合詢問一次）
+    const lo = hpT[0] < hpT[1] ? att : def,
+      li = lo === att ? 0 : 1;
+    if (lo.f === G.pf && !lo.virtual && lo.gar === null && !lo.camp && !lo.tut && !att._quick && G.armies.includes(lo) && left[li] >= 10 && att._rd - (lo._ask || -9) >= 3) {
+      lo._ask = att._rd;
       const i = await modal(
-        '<h2 class="lose">戰況不利</h2><p>' + esc(armyName(lo)) + " 這一回合落敗，但仍有 " + left[lo === att ? 0 : 1] + " 隊能戰。要後撤保存實力，還是死戰到底（繼續下一回合戰鬥）？</p>",
+        '<h2 class="lose">戰況不利</h2><p>' + esc(armyName(lo)) + " 在第 " + att._rd + " 回合後兵力落後，仍有 " + left[li] + " 隊能戰。要後撤保存實力，還是死戰到底（繼續下一回合）？</p>",
         ["後撤", "死戰到底"],
       );
-      if (i === 1) {
-        rot = true;
-        out.rot = true;
-        att._R = def._R = att._rd + 1;
+      if (i === 0) {
+        rot = false;
+        out.rot = false;
+        out.win = li === 0 ? 1 : 0; // 後撤＝這一方敗退，由對手取勝
+        [0, 1].forEach((k) => {
+          const z = k ? def : att;
+          out.R[k].ratio = Math.min(1, hpT[k] / (z._hp0 + (k ? z._mhp0 || 0 : 0)));
+          out.R[k].alive = left[k];
+        });
+        def.units = def.units.filter((u) => !u.mil);
       }
     }
   }
@@ -5045,7 +5201,7 @@ async function fight1(att, def, again) {
   if (!rot) {
     // 戰後士氣：勝方 +10、敗方 −15（含後備隊）
     [att, def].forEach((z, i) => {
-      const d = out.win === i ? 10 : -15;
+      const d = out.draw ? 0 : out.win === i ? 10 : -15; // 平局：雙方士氣不加不減
       z.units.concat(z._res || []).forEach((u) => (u.mo = Math.max(0, Math.min(100, moOf(u) + d))));
     });
     [att, def].forEach(sqLeave);
@@ -5154,7 +5310,56 @@ async function routArmy(loseA, winA, X) {
   }
   if (cap) X.notes.push(armyName(loseA) + " 撤退：" + ok + " 隊脫身，" + cap + " 隊逃跑失敗被俘。");
 }
+/** 平局：不佔領、不俘虜；雙方保留剩餘兵力與傷亡。攻方撤退，野戰雙方各自撤回，城池／關隘仍歸守方 */
+async function settleDraw(att, def, out, pl) {
+  const rows = [att, def].map((a, i) => {
+    const fell = (a._fq || []).concat(a.units.filter((u) => u.fell)).filter((u) => !u.mil);
+    a._fq = null;
+    a.units = a.units.filter((u) => !u.fell);
+    let dead = 0,
+      wd = 0;
+    fell.forEach((u) => {
+      u.fell = false;
+      u.pos = null;
+      u.kills = 0;
+      if (u.gen || Math.random() < 0.5) {
+        u._x = a.x;
+        u._y = a.y;
+        a.wd.push(u);
+        wd++;
+      } else dead++;
+    });
+    a.units.forEach((u) => (u.kills = 0));
+    return { a, n: a._n00 || 0, alive: a.units.length + (a._res ? a._res.length : 0), dead, wd };
+  });
+  const siege = !!cityAt(def.x, def.y) && cityAt(def.x, def.y).o === def.f || def.virtual || def.gar !== null || !!def.camp || !!passAt(def.x, def.y),
+    field = !siege && def.gar === null && !def.virtual && G.armies.includes(def);
+  att.mv = 1;
+  att.ac = 1;
+  if (G.armies.includes(att) && (att.x !== def.x || att.y !== def.y)) retreat(att, def); // 攻方撤回（若本來就站在目標格，由呼叫端依「未獲勝」撤出）
+  if (field) {
+    retreat(def, att);
+    def.mv = 1;
+  }
+  const where = siege ? "城池／關隘仍歸守方" : "雙方各自撤回";
+  const why = att._rd >= att._R ? "已打滿 " + att._R + " 回合上限" : "雙方都已無力再戰";
+  const msg = armyName(att) + "攻" + armyName(def) + "：第 " + att._rd + " 回合" + why + "仍未分勝負，判平局。攻方撤退，" + where + "，雙方保留剩餘兵力與傷亡。";
+  log(msg);
+  if (pl || def.f === G.pf || att.f === G.pf) G.report.push("【平局】" + msg);
+  if ((pl || def.f === G.pf) && !att._quick) {
+    const me = rows.find((r) => r.a.f === G.pf) || rows[0],
+      en = rows.find((r) => r !== me),
+      row = (r, t) => "<tr><td>" + t + "</td><td>" + r.n + "</td><td>" + r.alive + "</td><td>" + r.dead + "</td><td>" + r.wd + "</td></tr>";
+    UI.lastRep = "<h2>戰報：" + esc(armyName(att)) + " 對 " + esc(armyName(def)) + "（第 " + G.turn + " 回合，平局）</h2>";
+    await modal(
+      '<div class="rtw stats-rep"><h2>平局</h2><p>' + esc(msg) + '</p><div class="tw"><table class="rt"><tr><th></th><th>出陣</th><th>存活</th><th>陣亡</th><th>負傷</th></tr>' + row(me, "我軍") + row(en, "敵軍") + '</table></div><p class="mute">平局不佔領城池、不產生俘虜與戰利品。</p></div>',
+      ["確定"],
+    );
+  }
+  checkElim();
+}
 async function settle(att, def, out, pl, rot) {
+  if (out.draw && !rot) return settleDraw(att, def, out, pl);
   const winA = out.win === 0 ? att : def,
     loseA = out.win === 0 ? def : att,
     li = out.win === 0 ? 1 : 0,
@@ -5204,7 +5409,7 @@ async function settle(att, def, out, pl, rot) {
     a.units = live;
     if (rot) {
       // 多回合戰鬥尚未分出總勝負：倒下的單位先暫存，待最終勝負確定後才判定被俘／負傷／陣亡
-      a._fq = (a._fq || []).concat(fell);
+      a._fq = (a._fq || []).concat(fell.filter((u) => !u.mil));
       fell.forEach((u) => {
         u.fell = false;
         u.pos = null;
@@ -5385,7 +5590,7 @@ async function settle(att, def, out, pl, rot) {
         (destroyed ? "，" + armyName(loseA) + "潰滅" : rot ? "，" + armyName(loseA) + "後續一隊接替上陣" : "") +
         "。",
     );
-  if (pl) {
+  if (pl && !rot) {
     const me = rep.find((r) => r.a.f === G.pf) || rep[0],
       en = rep.find((r) => r !== me);
     const row = (r, t) =>
@@ -5522,7 +5727,9 @@ async function settle(att, def, out, pl, rot) {
     // 外城已破：乘勢進攻內城（守備兵＋城牆）；殘存兵力不補充
     if (!fogOn() || pl || visAt(cityTaken.x, cityTaken.y))
       log(armyName(att) + "攻破外城，進攻" + cityTaken.nm + "內城。");
-    if (cityTaken.lv <= 1 || att._layer === cityTaken) {
+    if (att._siege && cityTaken.lv > 1) {
+      att._cityTaken = cityTaken; // 玩家攻城：內城這一場由 fightSiege 在詢問後接著打
+    } else if (cityTaken.lv <= 1 || att._layer === cityTaken) {
       // 村莊沒有守備兵（或第一輪已破守軍）：駐軍潰滅即佔領
       if (G.armies.includes(att)) await moveArmy(att, cityTaken.x, cityTaken.y, true);
     } else {
@@ -9318,7 +9525,7 @@ function topHTML() {
     "</b>/" +
     armyMax(G.pf) +
     "</span></div>" +
-    '<div class="tools" role="group" aria-label="輔助功能"><button id="bTech" class="ghost" title="科技樹：查看各兵種與城池科技">科技樹</button><button id="bRep" class="ghost" title="歷次戰報">戰報</button><button id="bHelp" class="ghost" title="遊戲規則與說明">規則</button><button class="ghost sndbtn" id="bSnd"></button><button class="ghost sndcfg" id="bVol" title="音量設定" aria-label="音量設定">🎚</button><button id="bSave" class="ghost" title="存檔／讀檔／返回標題畫面">選單</button></div></div>' +
+    '<div class="tools" role="group" aria-label="輔助功能"><button id="bTech" class="ghost" title="科技樹：查看各兵種與城池科技">科技樹</button><button id="bRep" class="ghost" title="歷次戰報">戰報</button><button id="bHelp" class="ghost" title="遊戲規則與說明">規則</button><button class="ghost sndbtn" id="bSnd"></button><button id="bSave" class="ghost" title="存檔／讀檔／返回標題畫面">選單</button></div></div>' +
     '<div class="toprow actrow"><div class="grp" role="group" aria-label="戰略操作">' +
     heroBtnsHTML() +
     '<button id="bRos">人才<small> ' +
@@ -9471,99 +9678,46 @@ function armyPanel(a) {
   const mine = a.f === G.pf,
     c = cityAt(a.x, a.y),
     inC = c && c.o === a.f;
-  let h =
-    '<h3><i class="dot" style="background:' +
-    FACS[a.f].col +
-    '"></i>' +
-    esc(armyName(a)) +
-    '</h3><div class="kv"><span>勢力</span><b>' +
-    FACS[a.f].n +
-    "</b><span>兵力</span><b>" +
-    a.units.length +
-    (mine ? " / " + armyCap(a) : "") +
-    "</b>" +
-    (mine
-      ? '<span title="只有統帥最高的前 ' +
-        CMD_SLOTS +
-        ' 名將領計入編制；其餘為參謀">統帥席位</span><b>' +
-        Math.min(CMD_SLOTS, cmdList(a).length) +
-        " / " +
-        CMD_SLOTS +
-        (cmdList(a).length > CMD_SLOTS ? "（參謀 " + (cmdList(a).length - CMD_SLOTS) + "）" : "") +
-        "</b>"
-      : "") +
-    "<span>戰力</span><b>" +
-    Math.round(power(a)) +
-    "</b>" +
-    (mine
-      ? "<span>移動力</span><b>" +
-        armyMp(a) +
-        "</b><span>狀態</span><b>" +
-        (a.ac ? "已作戰" : a.mv ? "已移動" : "待命") +
-        "</b>"
-      : "") +
-    (a.wd.length ? "<span>傷兵</span><b>" + a.wd.length + "</b>" : "") +
-    (mine
-      ? '<span>糧草</span><b class="' +
-        (a.food < armyUpkeep(a) * 2 ? "neg" : "") +
-        '">' +
-        a.food +
-        " / " +
-        foodCap(a) +
-        "</b><span>軍資</span><b>" +
-        armyGold(a) +
-        " / " +
-        goldCap(a) +
-        "</b><span>補給</span><b>" +
-        (supplyCity(a) ? supplyCity(a).nm + (cityAt(a.x, a.y) || Math.abs(supplyCity(a).x - a.x) + Math.abs(supplyCity(a).y - a.y) <= supplyRange(supplyCity(a)) ? "範圍內" : "（烽火台糧道）") : "範圍外（每回合 -" + armyUpkeep(a) + " 糧）") +
-        "</b><span>隊伍倉庫</span><b>" +
-        a.items.length +
-        " / " +
-        ITEM_ARMY +
-        "</b>"
-      : "") +
-    "</div>";
+  // 資訊：兩欄緊湊（[標籤, 內容, 整列?, class, title]）
+  const sc = supplyCity(a),
+    cells = [["勢力", FACS[a.f].n], ["兵力", a.units.length + (mine ? " / " + armyCap(a) : "")]];
+  if (mine) cells.push(["統帥席位", Math.min(CMD_SLOTS, cmdList(a).length) + " / " + CMD_SLOTS + (cmdList(a).length > CMD_SLOTS ? "（參謀 " + (cmdList(a).length - CMD_SLOTS) + "）" : ""), 0, "", "只有統帥最高的前 " + CMD_SLOTS + " 名將領計入編制；其餘為參謀"]);
+  cells.push(["戰力", Math.round(power(a))]);
+  if (mine) {
+    cells.push(["移動力", armyMp(a)], ["狀態", a.ac ? "已作戰" : a.mv ? "已移動" : "待命"]);
+    cells.push(["補給", sc ? sc.nm + (cityAt(a.x, a.y) || Math.abs(sc.x - a.x) + Math.abs(sc.y - a.y) <= supplyRange(sc) ? "範圍內" : "（烽火台糧道）") : "範圍外（每回合 -" + armyUpkeep(a) + " 糧）", 1]);
+    cells.push(["糧草", a.food + " / " + foodCap(a), 0, a.food < armyUpkeep(a) * 2 ? "neg" : ""], ["軍資", armyGold(a) + " / " + goldCap(a)]);
+    cells.push(["隊伍倉庫", a.items.length + " / " + ITEM_ARMY, 1]);
+  }
+  if (a.wd.length) cells.push(["傷兵", a.wd.length, 1]);
+  let h = '<h3><i class="dot" style="background:' + FACS[a.f].col + '"></i>' + esc(armyName(a)) + '</h3><div class="kv2">' +
+    cells.map((z) => '<div' + (z[2] ? ' class="full"' : "") + (z[4] ? ' title="' + esc(z[4]) + '"' : "") + "><span>" + z[0] + '</span><b class="' + (z[3] || "") + '">' + z[1] + "</b></div>").join("") + "</div>";
   {
     const m = Math.round(moAvg(a)),
       tr = moTier(m);
-    h += '<p class="morow"><span>士氣</span><i class="mobar mo-' + tr[1] + '"><b style="width:' + m + '%"></b></i><b class="mo-t-' + tr[1] + '">' + m + "　" + tr[0] + "</b>" + (a.hungry ? '<em class="neg">斷糧／欠餉中</em>' : "") + "</p>";
+    h += '<div class="morow"><span>士氣</span><i class="mobar mo-' + tr[1] + '"><b style="width:' + m + '%"></b></i><b class="mo-t-' + tr[1] + '">' + m + "　" + tr[0] + "</b>" + (a.hungry ? '<em class="neg">斷糧／欠餉中</em>' : "") + "</div>";
   }
-  h += '<div class="chips">' + compHTML(a) + "</div>";
+  h += '<div class="soldiers"><span>士兵</span><div class="chips">' + compHTML(a) + "</div></div>";
   if (corpsN(a) > 1)
-    h +=
-      '<p class="mute">大軍團：' +
-      sqList(a)
-        .map((i) => SQN[i] + " " + squad(a, i).length + " 隊兵")
-        .join(" → ") +
-      "（打 "+corpsN(a)+" 回合，後備隊即時補位）</p>";
+    h += '<p class="mute">大軍團：' + sqList(a).map((i) => SQN[i] + " " + squad(a, i).length + " 隊兵").join(" → ") + "（打 " + corpsN(a) + " 回合，後備隊即時補位）</p>";
   const gs = a.units.filter((u) => u.gen);
-  if (gs.length) h += '<h4>將領</h4><ul class="gl">' + gs.map((u) => genLine(u, a)).join("") + "</ul>";
+  if (gs.length) h += '<details class="gen"' + (UI.genOpen === false ? "" : " open") + '><summary>將領 <small>' + gs.length + ' 人</small></summary><ul class="gl">' + gs.map((u) => genLine(u, a)).join("") + "</ul></details>";
+  if (mine && !a.mv) h += '<p class="mute">綠框為可移動範圍，紅框為可攻擊目標。<b>點擊範圍外的地點</b>可設定多回合行軍，之後每回合自動前進。</p>';
+  h = '<div class="ap"><div class="ap-info">' + h + "</div>";
   if (mine) {
     h +=
-      '<div class="btns cmdbar"><button data-act="cmd" data-m="move" class="' + (UI.cmd !== "atk" ? "primary" : "") + '"' + (a.mv ? " disabled" : "") + ' title="移動：只走位，不會開戰">移動</button><button data-act="cmd" data-m="atk" class="' + (UI.cmd === "atk" ? "primary" : "") + '"' + (a.ac ? " disabled" : "") + ' title="進攻：選擇敵軍，必要時先靠近再開戰">進攻</button>' +
+      '<div class="ap-act"><div class="btns cmdbar"><button data-act="cmd" data-m="move" class="' + (UI.cmd !== "atk" ? "primary" : "") + '"' + (a.mv ? " disabled" : "") + ' title="移動：只走位，不會開戰">移動</button><button data-act="cmd" data-m="atk" class="' + (UI.cmd === "atk" ? "primary" : "") + '"' + (a.ac ? " disabled" : "") + ' title="進攻：選擇敵軍，必要時先靠近再開戰">進攻</button>' +
       '<button data-act="hold" title="駐守不動的軍團不會在結束回合時被提醒">' + (a.hold ? "取消駐守" : "駐守不動") + "</button></div>" +
-      '<div class="btns"><button data-act="fm" class="primary">編成陣型</button>' +
+      '<div class="btns acts"><button data-act="fm" class="primary wide">編成陣型</button>' +
       (!a.mv && !a.ac && a.gar === null ? '<button data-act="train" title="基礎訓練：消耗本回合行動，全軍士氣 +12（上限 90）">訓練</button>' : "") +
       mergeable(a)
-        .map((b) => '<button data-act="mergeA" data-b="' + b.id + '" title="與相鄰友軍合編成大軍團（最多 3 隊）">合編：' + esc(armyName(b)) + "（" + b.units.length + "）</button>")
+        .map((b) => '<button class="wide" data-act="mergeA" data-b="' + b.id + '" title="與相鄰友軍合編成大軍團（最多 3 隊）">合編：' + esc(armyName(b)) + "（" + b.units.length + "）</button>")
         .join("") +
       (corpsN(a) > 1 ? '<button data-act="splitA" title="把最後一隊拆成獨立軍團">拆出末隊</button>' : "") +
       (inC ? '<button data-act="city">城池</button>' : "") +
-      (a.f === G.pf && beaconAt(a.x, a.y) ? '<button data-act="dbeacon" title="拆除這座烽火台（不退還金錢）">拆除烽火台</button>' : "") +
+      (a.f === G.pf && beaconAt(a.x, a.y) ? '<button class="wide" data-act="dbeacon" title="拆除這座烽火台（不退還金錢）">拆除烽火台</button>' : "") +
       (canBuildBeacon(a)
-        ? '<button data-act="beacon" title="消耗本回合行動；視野 ' +
-          BEACON_R +
-          ' 格；與己方城池或烽火台相距 ' +
-          BEACON_LINK +
-          ' 步內即接通糧道（山地阻隔），周圍 ' +
-          BEACON_SUP +
-          ' 步可補給糧草（不含山地）">建烽火台（' +
-          BEACON_COST +
-          "金，先扣軍資；" +
-          beaconN() +
-          " / " +
-          beaconCap() +
-          "）</button>"
+        ? '<button class="wide" data-act="beacon" title="消耗本回合行動；視野 ' + BEACON_R + " 格；與己方城池或烽火台相距 " + BEACON_LINK + " 步內即接通糧道（山地阻隔），周圍 " + BEACON_SUP + ' 步可補給糧草（不含山地）">建烽火台（' + BEACON_COST + "金，先扣軍資；" + beaconN() + " / " + beaconCap() + "）</button>"
         : "") +
       "</div>";
     if (a.bsg != null && G.cities[a.bsg]) {
@@ -9572,19 +9726,10 @@ function armyPanel(a) {
     } else if (bsgCandidate(a))
       h += '<p class="mute"><button data-act="bsg" title="軍團停在城外 ' + BSG_R + ' 格，封鎖糧道而不強攻">包圍 ' + esc(bsgCandidate(a).nm) + "</button></p>";
     if (a.dest)
-      h +=
-        '<p class="march">⚑ 行軍中：目標 (' +
-        a.dest[0] +
-        "," +
-        a.dest[1] +
-        ")，約 " +
-        marchEta(a) +
-        ' 回合抵達。遇敵、斷糧或受阻會自動停止。 <button data-act="stopm">取消行軍</button></p>';
-    if (!a.mv)
-      h +=
-        '<p class="mute">綠框為可移動範圍，紅框為可攻擊目標。<b>點擊範圍外的地點</b>可設定多回合行軍，之後每回合自動前進。</p>';
+      h += '<p class="march">⚑ 行軍中：目標 (' + a.dest[0] + "," + a.dest[1] + ")，約 " + marchEta(a) + ' 回合抵達。遇敵、斷糧或受阻會自動停止。 <button data-act="stopm">取消行軍</button></p>';
+    h += "</div>";
   }
-  return h;
+  return h + "</div>";
 }
 const tcost = (l) => 150 * (l + 1);
 /** 「？」說明：預設收合，點開才看（節省版面） */
@@ -10454,7 +10599,7 @@ function tacticHints(me, foe, ctx) {
             wallMax(ds.c) +
             "、城防 +" +
             Math.round(ds.tdfC * 100) +
-            "%）。城牆未破前，近戰單位只能攀城撞牆、無法直接打到守軍；攻城器械轟牆最快；弓弩等遠程仍可直接射擊（但守軍弓手居高臨下）。駐軍潰滅後還要攻內城（守備兵 " +
+            "%）。城牆未破前，近戰單位（含騎兵）只能攀城撞牆、無法越牆打到守軍；攻城器械轟牆最快；弓弩等遠程仍可直接射擊（但守軍弓手居高臨下）。駐軍潰滅後還要攻內城（守備兵 " +
             militiaN(ds.c) +
             " 隊，城牆損毀會延續）。"
           : "守城（外城）：你的駐軍據城牆迎戰（城牆 " +
@@ -10674,8 +10819,8 @@ function formationUI(me, foe, ctx) {
       if (T.length === 1 && me.units.length >= 6) ops.push('<button data-fm="auto2">均分成 2 隊</button>');
       if (T.length < 3 && me.units.length >= 9) ops.push('<button data-fm="auto3">均分成 3 隊</button>');
       if (sel && sel.t !== "foe" && inArmy(sel.id)) T.filter((id) => id !== act).forEach((id) => ops.push('<button data-fm="mvsq" data-to="' + id + '">移到編隊' + (T.indexOf(id) + 1) + "</button>"));
-      if (sqList(me).length > 1 && squad(me, act).length) ops.push('<button data-fm="split">拆出此編隊為獨立軍團</button>');
-      mergeable(me).forEach((b) => ops.push('<button data-fm="merge" data-b="' + b.id + '">合編：' + esc(armyName(b)) + "（" + b.units.length + "）</button>"));
+      if (sqList(me).length > 1 && squad(me, act).length) ops.push('<button data-fm="split" class="wide">拆出此編隊為獨立軍團</button>');
+      mergeable(me).forEach((b) => ops.push('<button class="wide" data-fm="merge" data-b="' + b.id + '">合編：' + esc(armyName(b)) + "（" + b.units.length + "）</button>"));
       return h + (ops.length ? '<div class="btns">' + ops.join("") + "</div>" : "");
     }
     function draw() {
@@ -10719,7 +10864,11 @@ function formationUI(me, foe, ctx) {
           '<div class="board rzb">' + rows(0, Math.max(5, Math.ceil((res.length + 1) / 10))) + "</div>" +
           '<div class="zl">編隊' + rank + " 陣型（點選或拖曳單位佈陣；上排為前線）</div>" +
           '<div class="board">' + rows(100, 105) + "</div>";
-      } else cells = '<div class="board">' + rows(0, 10) + "</div>";
+      } else {
+        const wsd = ctx.battle && foe ? defSide(ctx.att === me ? foe : me).wall : null; // 只有攻城戰才畫城牆
+        const wallHtml = wsd ? '<div class="wallrow' + (wsd.hp <= 0 ? " broken" : "") + '"><span>' + (wsd.hp <= 0 ? "城牆已崩塌" : "城牆 " + Math.round(wsd.hp) + "／" + wsd.max) + '</span><i><b style="width:' + Math.round((Math.max(0, wsd.hp) / wsd.max) * 100) + '%"></b></i></div>' : "";
+        cells = '<div class="board">' + rows(0, 5) + wallHtml + rows(5, 10) + "</div>";
+      }
       const tray = cur().filter((u) => !u.pos),
         cap = armyCap(me),
         placed = cur().filter((u) => u.pos).length;
@@ -10763,7 +10912,7 @@ function formationUI(me, foe, ctx) {
         (tray.map((u) => tokHTML(u, tcM, { sel: sel && sel.id === u.id && sel.t === "tray" })).join("") || '<span class="mute">（空）</span>') + "</div>" +
         resTray +
         '<h4>陣型範本</h4><div class="btns"><button data-fm="balanced">魚鱗陣</button><button data-fm="wedge">鋒矢陣</button><button data-fm="flank">雁行陣</button><button data-fm="turtle">龜甲陣</button>' +
-        (ctx.battle && foe ? '<button data-fm="smart" class="primary">智能布陣</button>' : "") + "</div>" +
+        (ctx.battle && foe ? '<button data-fm="smart" class="primary wide">智能布陣</button>' : "") + "</div>" +
         (ctx.battle ? '<div class="btns spdrow"><span class="mute">戰鬥速度</span>' + spdBtns(UI.speed || SPD.get(), "data-spd") + "</div>" : "") +
         '<div class="btns">' + (sel && sel.t === "cell" ? '<button data-fm="off">撤下</button>' : "") +
         (sel && sel.t !== "foe" && city() && inArmy(sel.id) ? '<button data-fm="toRes">移入預備營</button>' : "") +
@@ -10990,9 +11139,13 @@ async function replayUI(out, att, def) {
     const br = x.si === ps ? 5 + x.r : 4 - x.r;
     grid[br][x.c] = tokHTML(x.u, tech(x.si === 0 ? att.f : def.f), { hp: x.hp0, mhp: x.st.mhp, key: x.i });
   });
+  const wallRow = out.wall
+    ? '<div class="wallrow' + (out.wall.hp0 <= 0 ? " broken" : "") + '" id="wrow"><span id="wbt">' + (out.wall.hp0 <= 0 ? "城牆崩塌" : "城牆 " + Math.round(out.wall.hp0) + "／" + out.wall.max) + '</span><i><b id="wb" style="width:' + Math.round((Math.max(0, out.wall.hp0) / out.wall.max) * 100) + '%"></b></i></div>'
+    : "";
   for (let br = 0; br < 10; br++)
     for (let c = 0; c < 10; c++)
       cells +=
+        (br === 5 && c === 0 ? wallRow : "") + // 攻城戰：城牆擺在兩軍之間、敵方前排之前；野戰不畫
         '<div class="cell ' +
         (br < 5 ? "foe" : "me") +
         (br === 4 ? " fl4" : "") +
@@ -11010,13 +11163,8 @@ async function replayUI(out, att, def) {
     '<div class="fmbody"><div class="bwrap"><div class="board rboard">' +
     cells +
     '</div></div><div class="fmside">' +
-    (out.wall
-      ? '<div class="wallbar"><span>城牆</span><i><b id="wb" style="width:' +
-        Math.round((out.wall.hp0 / out.wall.max) * 100) +
-        '%"></b></i></div>'
-      : "") +
     '<div id="rlog" class="rlog"></div></div></div>' +
-    '<div class="fmfoot"><span class="mute">速度</span>' + spdBtns(UI.speed, "data-sp") + '<button data-sp="0" class="spd' + (UI.speed === 0 ? " on" : "") + '">跳過</button><button id="rdone" class="primary" hidden>查看戰果</button></div></div>';
+    '<div class="fmfoot"><span class="mute">速度</span>' + spdBtns(UI.speed, "data-sp") + '<button data-sp="0" class="spd' + (UI.speed === 0 ? " on" : "") + '">跳過</button><button id="rdone" class="primary" hidden>' + (out.rot ? "下一回合" : "查看戰果") + '</button></div></div>';
   const el = (i) => root.querySelector('[data-uid="' + i + '"]'),
     lg = $("#rlog", root);
   const hpNow = {};
@@ -11037,9 +11185,10 @@ async function replayUI(out, att, def) {
     const b = board.getBoundingClientRect(),
       ra = a.getBoundingClientRect(),
       rd = d.getBoundingClientRect(),
+      onWall = d.classList.contains("wallrow"), // 打城牆：落點在攻擊者正前方的城牆上
       ax = ra.left + ra.width / 2 - b.left,
       ay = ra.top + ra.height / 2 - b.top,
-      vx = rd.left + rd.width / 2 - b.left - ax,
+      vx = onWall ? 0 : rd.left + rd.width / 2 - b.left - ax,
       vy = rd.top + rd.height / 2 - b.top - ay,
       len = Math.hypot(vx, vy) || 1,
       lunge = Math.min(len * 0.4, ra.width * 0.45),
@@ -11059,11 +11208,18 @@ async function replayUI(out, att, def) {
       ln.remove();
     }, dur * 1000);
   };
-  const say = (t, c) => {
+  // 戰報累積：多回合戰鬥把前幾回合的紀錄帶進這一回合的戰報，首回合才清空
+  if (!(out.round > 1) || !att._rlog) att._rlog = [];
+  const addLine = (t, c) => {
     const d = document.createElement("div");
     d.className = c || "";
     d.textContent = t;
     lg.appendChild(d);
+  };
+  att._rlog.forEach((x) => addLine(x[0], x[1]));
+  const say = (t, c) => {
+    att._rlog.push([t, c]);
+    addLine(t, c);
     lg.scrollTop = lg.scrollHeight;
   };
   for (const e of out.ev) {
@@ -11078,16 +11234,34 @@ async function replayUI(out, att, def) {
       ca = out.cs[e.a];
     if (e.k === "wall") {
       if (dl()) SND.play("wall");
-      const wb = root.querySelector("#wb");
-      if (wb) wb.style.width = Math.round((e.hp / out.wall.max) * 100) + "%";
+      const wb = root.querySelector("#wb"),
+        wr = root.querySelector("#wrow"),
+        wt = root.querySelector("#wbt");
+      if (wb) wb.style.width = Math.round((Math.max(0, e.hp) / out.wall.max) * 100) + "%";
+      if (wt) wt.textContent = "城牆 " + Math.max(0, Math.round(e.hp)) + "／" + out.wall.max;
+      if (A && wr && dl()) {
+        strike(A, wr, ca.si === ps ? "me" : "foe");
+        wr.classList.remove("hit");
+        void wr.offsetWidth;
+        wr.classList.add("hit");
+        const ax = A.getBoundingClientRect(), bx = board.getBoundingClientRect(), im = document.createElement("div");
+        im.className = "wimp";
+        im.style.left = ax.left + ax.width / 2 - bx.left + "px";
+        wr.appendChild(im);
+        setTimeout(() => im.remove(), 420);
+      }
       if (A) A.classList.add("fx");
-      say(out.cs[e.a].nm + (e.m ? " 攀城撞牆 -" : " 轟擊城牆 -") + e.v + "（剩 " + Math.round(e.hp) + "）", "sk");
+      say(out.cs[e.a].nm + (e.m ? " 攀城撞牆 -" : " 轟擊城牆 -") + e.v + "（剩 " + Math.max(0, Math.round(e.hp)) + "）", "sk");
       await sleep(dl() * 2);
       if (A) A.classList.remove("fx");
       continue;
     }
     if (e.k === "wallbreak") {
       if (dl()) SND.play("wallbreak");
+      const wr2 = root.querySelector("#wrow"),
+        wt2 = root.querySelector("#wbt");
+      if (wr2) wr2.classList.add("broken");
+      if (wt2) wt2.textContent = "城牆崩塌";
       say("城牆崩塌！守軍失去城防優勢", "kl");
       await sleep(dl() * 3);
       continue;
@@ -11145,8 +11319,8 @@ async function replayUI(out, att, def) {
       await sleep(dl() / 2);
     }
   }
-  $("#phn", root).textContent = "戰鬥結束";
-  if (out.win !== undefined) SND.play(out.win === ps ? "win" : "lose");
+  $("#phn", root).textContent = out.rot ? "第 " + out.round + " 回合結束" : "戰鬥結束";
+  if (out.win !== undefined && !out.rot && !out.draw) SND.play(out.win === ps ? "win" : "lose");
   await new Promise((res) => {
     const b = $("#rdone", root);
     b.hidden = false;
@@ -12840,10 +13014,7 @@ $("#map").onclick = async (e) => {
         return;
       }
       const tg = ars.find((a) => UI.atk && UI.atk.has(a.id));
-      if (tg && UI.cmd !== "atk") {
-        toast("這是敵軍：請先按下方「進攻」指令，再點選目標");
-        return;
-      }
+      // 移動模式下直接點範圍內的敵軍＝進攻（與「進攻」按鈕結果一致）；範圍外的敵軍 tg 為空，走原本的行軍／提示流程
       if (tg) {
         const go = await askAttack(selA, tg);
         const [tx, ty] = UI.atk.get(tg.id).split(",").map(Number);
@@ -14045,7 +14216,7 @@ function showTitle(view) {
     render();
     requestAnimationFrame(centerHome);
   };
-  o.insertAdjacentHTML("beforeend", '<button class="sndbtn tsnd" id="tSnd"></button><button class="tsnd sndcfg" id="tVol" title="音量設定" aria-label="音量設定">🎚</button>');
+  o.insertAdjacentHTML("beforeend", '<button class="sndbtn tsnd" id="tSnd"></button>');
   document.body.appendChild(o);
   SND.paint();
 }
@@ -14156,22 +14327,39 @@ const SND = (() => {
     try { localStorage.setItem(VK[k], v); } catch (e) {}
     if (ctx) (k === "m" ? musB : sfxB).gain.setTargetAtTime((k === "m" ? MUS : SFX) * 2 * v / 100, ctx.currentTime, 0.03);
   }
-  function panel() {
-    return '<h2>音量設定</h2><div class="volp"><label>音樂 <b id="vmv">' + vol.m + '</b><input type="range" min="0" max="100" step="1" value="' + vol.m + '" data-vol="m" aria-label="音樂音量"></label><label>音效 <b id="vsv">' + vol.s + '</b><input type="range" min="0" max="100" step="1" value="' + vol.s + '" data-vol="s" aria-label="音效音量"></label><p class="mute">拉到 0 即該類靜音；🔊／🔇 按鈕可一次全部開關。調整即時生效並自動記住。</p></div>';
+  /* 喇叭下拉選單（非整頁視窗）：音樂／音效滑桿＋靜音開關；點選單外或按 Esc 收起 */
+  let pop = null, popBtn = null;
+  const allZero = () => vol.m === 0 && vol.s === 0;
+  function closePop() { if (pop) { pop.remove(); pop = null; } if (popBtn) { popBtn.setAttribute("aria-expanded", "false"); popBtn = null; } }
+  function placePop() {
+    if (!pop || !popBtn) return;
+    const r = popBtn.getBoundingClientRect(), w = Math.min(260, innerWidth - 16);
+    pop.style.width = w + "px";
+    pop.style.top = r.bottom + 6 + "px";
+    pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + "px";
+  }
+  function openPop(btn) {
+    closePop(); popBtn = btn; btn.setAttribute("aria-expanded", "true");
+    pop = document.createElement("div"); pop.id = "sndpop"; pop.className = "sndpop"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", "音量設定");
+    pop.innerHTML = '<label class="sp-r"><span>音樂</span><input type="range" min="0" max="100" step="1" value="' + vol.m + '" data-vol="m" aria-label="音樂音量"><b id="vmv">' + vol.m + '</b></label><label class="sp-r"><span>音效</span><input type="range" min="0" max="100" step="1" value="' + vol.s + '" data-vol="s" aria-label="音效音量"><b id="vsv">' + vol.s + '</b></label><label class="sp-m"><input type="checkbox" id="spmute"' + (muted ? " checked" : "") + '> 靜音</label>';
+    document.body.appendChild(pop); placePop();
   }
   document.addEventListener("input", (e) => {
     const r = e.target.closest && e.target.closest("[data-vol]");
     if (!r) return;
     unlock(); setVol(r.dataset.vol, r.value);
     const b = document.getElementById(r.dataset.vol === "m" ? "vmv" : "vsv"); if (b) b.textContent = vol[r.dataset.vol];
+    if (muted && +r.value > 0) { setMuted(false); const c = document.getElementById("spmute"); if (c) c.checked = false; }
+    paint();
     if (r.dataset.vol === "s") play("click");
   });
-  document.addEventListener("click", (e) => {
-    const b = e.target.closest && e.target.closest(".sndcfg");
-    if (!b) return;
-    e.stopPropagation(); unlock(); modal(panel(), ["完成"]);
-  }, true);
-  function paint() { document.querySelectorAll(".sndbtn").forEach((b) => { b.textContent = muted ? "🔇" : "🔊"; b.title = muted ? "音樂與音效：已靜音（點擊開啟）" : "音樂與音效：開啟（點擊靜音）"; b.setAttribute("aria-label", b.title); b.setAttribute("aria-pressed", muted ? "true" : "false"); }); }
+  document.addEventListener("change", (e) => {
+    if (e.target && e.target.id === "spmute") { unlock(); setMuted(e.target.checked); }
+  });
+  document.addEventListener("pointerdown", (e) => { if (pop && !pop.contains(e.target) && !(popBtn && popBtn.contains(e.target))) closePop(); }, true);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePop(); });
+  window.addEventListener("resize", placePop);
+  function paint() { document.querySelectorAll(".sndbtn").forEach((b) => { const off = muted || allZero(); b.textContent = off ? "🔇" : "🔊"; b.title = off ? "音量設定（目前靜音）：點擊展開" : "音量設定：點擊展開"; b.setAttribute("aria-label", b.title); b.setAttribute("aria-haspopup", "dialog"); b.setAttribute("aria-expanded", pop && popBtn === b ? "true" : "false"); }); }
   /* —— 音效 —— */
   const last = {};
   const gate = (k, ms) => { const n = performance.now(); if (last[k] && n - last[k] < ms) return false; last[k] = n; return true; };
@@ -14210,11 +14398,12 @@ const SND = (() => {
   document.addEventListener("click", (e) => {
     const b = e.target.closest && e.target.closest(".sndbtn");
     if (!b) return;
-    e.stopPropagation(); unlock(); setMuted(!muted); if (!muted) play("click");
+    e.stopPropagation(); unlock(); if (pop && popBtn === b) closePop(); else openPop(b);
   }, true);
   document.addEventListener("visibilitychange", () => { if (!ctx) return; if (document.hidden) ctx.suspend(); else if (!muted) { ctx.resume(); nextT = ctx.currentTime + 0.1; } });
   return { play, setMode, paint, setVol, get vol() { return vol; }, get muted() { return muted; } };
 })();
+document.addEventListener("toggle", (e) => { if (e.target.matches && e.target.matches("details.gen") && typeof UI !== "undefined") UI.genOpen = e.target.open; }, true);
 /* 以包裝方式掛上音效（不改原函式內容）：移動、招募、結局 */
 (() => {
   const wrap = (name, fn) => { const o = window[name]; if (typeof o === "function") window[name] = fn(o); };
